@@ -12,30 +12,36 @@ const load = name => new Promise((ok, no) => {
   delete window.MOON[name];
   return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
 });
-let height, slope, hits, sunAll;
+const read = (all, site, h) => { const b = all[site * half + (h >> 1)]; return (h & 1 ? b >> 4 : b & 15) / 15; };
+let height, slope, hits, now;                 // now: sunlight at the panel height on show
+const made = {};                               // panel heights loaded so far
 try {
   if (!window.THREE) throw new Error("the 3D library");
   height = new Uint16Array((await load("height")).buffer); slope = await load("slope"); hits = await load("hits");
-  sunAll = new Uint8Array(N * half);
-  let at = 0;
-  for (let i = 0; i < M.parts; i++) {
-    say(`Loading ${H} hours of sunlight: ${Math.round(100 * i / M.parts)}%`);
-    const p = await load("sun" + i); sunAll.set(p, at); at += p.length;
-  }
+  now = await sunlight("sun", p => say(`Loading ${H} hours of sunlight: ${p}%`));
 } catch (e) { say(`Couldn’t load ${e.message}. Check your connection and reload the page.`); return; }
-const sunAt = (site, h) => { const b = sunAll[site * half + (h >> 1)]; return (h & 1 ? b >> 4 : b & 15) / 15; };
+const sunAt = (site, h) => read(now.all, site, h);
 
-// ---- numbers for every site ---------------------------------------------------
-const share = new Float32Array(N), dark = new Uint16Array(N);
-for (let s = 0; s < N; s++) {
-  let sum = 0, run = 0, best = 0;
-  for (let h = 0; h < H; h++) {
-    const v = sunAt(s, h); sum += v;
-    run = v < DARK_BELOW ? run + 1 : 0; if (run > best) best = run;
+// Fetch one panel height and total up every site. Only the first height loads with the page;
+// the other waits until someone asks for it.
+async function sunlight(id, progress) {
+  if (made[id]) return made[id];
+  const all = new Uint8Array(N * half), share = new Float32Array(N), dark = new Uint16Array(N);
+  for (let i = 0, at = 0; i < M.parts; i++) {
+    progress(Math.round(100 * i / M.parts));
+    const p = await load(id + i); all.set(p, at); at += p.length;
   }
-  share[s] = sum / H; dark[s] = best;
+  for (let s = 0; s < N; s++) {
+    let sum = 0, run = 0, best = 0;
+    for (let h = 0; h < H; h++) {
+      const v = read(all, s, h); sum += v;
+      run = v < DARK_BELOW ? run + 1 : 0; if (run > best) best = run;
+    }
+    share[s] = sum / H; dark[s] = best;
+  }
+  return made[id] = { id, all, share, dark, m: M.panels[id] };
 }
-const info = s => ({ sun: share[s], dark: dark[s], slope: slope[s] / 4, hits: hits[s] });
+const info = (s, d = now) => ({ sun: d.share[s], dark: d.dark[s], slope: slope[s] / 4, hits: hits[s] });
 
 // ---- 3D ridge -------------------------------------------------------------------
 const stage = $("stage"), W = nx * cell, D = ny * cell;
@@ -75,7 +81,7 @@ function paint() {
     const rise = nor[s * 3 + 1], form = 0.7 + 0.3 * Math.max(-1, Math.min(1, (nor[s * 3] * lx + nor[s * 3 + 2] * lz) * 2.2));
     const i = s * 4;
     if (total) {                                   // dark brown to pale cream by share of the month
-      const v = Math.min(1, share[s] / top), g = 0.7 + 0.3 * (nor[s * 3] * -.7 + nor[s * 3 + 2] * -.7 + rise);
+      const v = Math.min(1, now.share[s] / top), g = 0.7 + 0.3 * (nor[s * 3] * -.7 + nor[s * 3 + 2] * -.7 + rise);
       px[i] = Math.min(255, (40 + 235 * v) * g); px[i + 1] = Math.min(255, (34 + 222 * v ** 1.15) * g); px[i + 2] = Math.min(255, (34 + 172 * v ** 1.5) * g);
     } else {
       const v = 50 + 75 * (nor[s * 3] * -.7 + nor[s * 3 + 2] * -.7) + sunAt(s, hour) * 205 * form;   // faint fixed relief in shadow, for reading the map
@@ -122,20 +128,23 @@ function show(s) {
 }
 function place(s, name) {
   show(s); $("reveal").disabled = false;
-  if (!tries.some(t => t.s === s)) tries.push({ s, name: name || "Site " + (tries.filter(t => t.mine).length + 1), mine: !name });
+  if (!tries.some(t => t.s === s && t.at === now)) {
+    const same = tries.find(t => t.s === s);                    // same spot at the other height keeps its name
+    tries.push({ s, at: now, mine: same ? same.mine : !name, name: name || same?.name || "Site " + (new Set(tries.filter(t => t.mine).map(t => t.name)).size + 1) });
+  }
   list();
 }
 function list() {
-  $("tries").innerHTML = `<table><thead><tr><th>Site</th><th>Sun</th><th>Longest dark</th><th>Slope</th></tr></thead><tbody>${tries.slice(-6).map(t => { const i = info(t.s);
-    return `<tr><td><button data-s="${t.s}">${t.name}</button></td><td>${pct(i.sun)}</td><td>${days(i.dark)}</td><td>${i.slope.toFixed(0)}°</td></tr>`; }).join("")}</tbody></table>`;
+  $("tries").innerHTML = `<table><thead><tr><th>Site</th><th>Panels</th><th>Sun</th><th>Longest dark</th><th>Slope</th></tr></thead><tbody>${tries.slice(-6).map(t => { const i = info(t.s, t.at);
+    return `<tr><td><button data-n="${tries.indexOf(t)}">${t.name}</button></td><td>${t.at.m} m</td><td>${pct(i.sun)}</td><td>${days(i.dark)}</td><td>${i.slope.toFixed(0)}°</td></tr>`; }).join("")}</tbody></table>`;
 }
-$("tries").onclick = e => { const b = e.target.closest("button"); if (b) show(+b.dataset.s); };
+$("tries").onclick = e => { const b = e.target.closest("button"); if (!b) return; const t = tries[+b.dataset.n]; use(t.at); show(t.s); };
 $("reveal").onclick = () => {
   const mine = info(site); let b = -1, B;
   for (let s = 0; s < N; s++) { const i = info(s); if (i.slope <= MAX_SLOPE && (b < 0 || better(i, B))) { b = s; B = i; } }
   const from = site; place(b, "Computer’s pick");
   const km = Math.hypot(b % nx - from % nx, (b / nx | 0) - (from / nx | 0)) * cell / 1000;
-  $("answer").textContent = from === b ? "You found it. No buildable site here ranks higher under the current rule."
+  $("answer").textContent = from === b ? !tries.find(t => t.s === b).mine ? `This is still the computer’s pick with panels at ${now.m} m.` : "You found it. No buildable site here ranks higher under the current rule."
     : `The computer’s pick is ${km.toFixed(1)} km from yours. Its longest dark stretch is ${days(B.dark)}, against your ${days(mine.dark)}, and it gets ${pct(B.sun)} of the month’s sunlight, against your ${pct(mine.sun)}.`;
 };
 const ray = new THREE.Raycaster();
@@ -165,7 +174,7 @@ el.onkeydown = e => {
   // turn the key press into the grid direction nearest to it on screen
   const a = turn * rad, x = -m[0] * Math.cos(a) + m[1] * Math.sin(a), z = -m[0] * Math.sin(a) - m[1] * Math.cos(a);
   const c = site % nx + (Math.abs(x) >= Math.abs(z) ? Math.sign(x) : 0), q = (site / nx | 0) + (Math.abs(z) > Math.abs(x) ? Math.sign(z) : 0);
-  if (c >= 0 && c < nx && q >= 0 && q < ny) { const last = tries.at(-1); if (last?.mine && last.s === site) tries.pop(); place(q * nx + c); }
+  if (c >= 0 && c < nx && q >= 0 && q < ny) { const last = tries.at(-1); if (last?.mine && last.s === site && last.at === now) tries.pop(); place(q * nx + c); }
 };
 // ---- time ------------------------------------------------------------------------------
 const setHour = h => { hour = h; $("hour").value = h; paint(); strip(); };
@@ -174,6 +183,23 @@ $("play").onclick = () => { if (!playing && hour >= H - 1) setHour(0); if (total
 $("hour").oninput = e => { run(false); setHour(+e.target.value); };
 const mode = t => { total = t; $("vNow").setAttribute("aria-pressed", !t); $("vSum").setAttribute("aria-pressed", t); if (t) run(false); paint(); };
 $("vNow").onclick = () => mode(false); $("vSum").onclick = () => mode(true);
+// ---- panel height ------------------------------------------------------------------------
+function use(d) {
+  now = d; $("h2m").setAttribute("aria-pressed", d.id === "sun"); $("h10m").setAttribute("aria-pressed", d.id === "tall");
+  $("aH").textContent = d.m; $("answer").textContent = ""; pole.scale.y = d.id === "tall" ? 1.8 : 1;
+  pole.position.y = 115 * pole.scale.y; sail.position.y = 230 * pole.scale.y + 40; paint(); strip();
+}
+let busy = false;
+async function raise(id) {
+  if (busy || now.id === id) return;
+  busy = true; run(false);
+  try {
+    const d = await sunlight(id, p => { $("hsay").textContent = `Loading: ${p}%`; });
+    $("hsay").textContent = ""; use(d); if (site >= 0) place(site);
+  } catch { $("hsay").textContent = "Couldn’t load that height. Check your connection and try again."; }
+  busy = false;
+}
+$("h2m").onclick = () => raise("sun"); $("h10m").onclick = () => raise("tall");
 let last = 0;
 function tick(t) {
   if (playing && t - last > 50) {                  // 20 hours a second; skip hours rather than slow down
@@ -184,7 +210,7 @@ function tick(t) {
   requestAnimationFrame(tick);
 }
 const sized = new ResizeObserver(() => { dirty = true; strip(); }); sized.observe(stage);
-$("aH").textContent = M.panel; $("yr").textContent = M.start.slice(0, 4);
+$("aH").textContent = now.m; $("yr").textContent = M.start.slice(0, 4);
 $("aD").textContent = DARK_BELOW === .5 ? "half" : pct(DARK_BELOW);
-$("say").remove(); $("play").disabled = false; setHour(0); requestAnimationFrame(tick);
+$("say").remove(); $("play").disabled = $("h2m").disabled = $("h10m").disabled = false; setHour(0); requestAnimationFrame(tick);
 })();

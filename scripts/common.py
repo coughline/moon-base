@@ -10,7 +10,7 @@ R = 1737400.0                         # Moon radius the elevation data is measur
 XMIN, XMAX, YMIN, YMAX = -14000, -7000, -14500, -9500
 CELL = 20                             # spacing of the sites a visitor can pick, m
 HEIGHTS = (0.0, 2.0, 10.0)            # panel heights above ground, m
-PAGE_HEIGHT = 1                       # index into HEIGHTS used on the page (2 m)
+PAGE_HEIGHTS = {"sun": 1, "tall": 2}    # page file name -> index into HEIGHTS: 2 m at first, 10 m on request
 NAZ = 720                             # horizon directions (every half degree)
 YEAR = 2028                           # the darkest lunar month of this year is used
 

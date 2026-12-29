@@ -29,6 +29,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:disabled{
 #hour{position:absolute;inset:0;width:100%;height:56px;margin:0;opacity:0;cursor:ew-resize}
 #hour:focus-visible+.ring{outline:3px solid var(--panel)}.ring{position:absolute;inset:0;pointer-events:none}
 .key{color:var(--dim);font-size:14px;margin:0 0 18px}
+.tall{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:18px}.tall #hsay{color:var(--dim)}
 .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-block:18px;margin:0}
 .nums dt{color:var(--dim);font-size:15px}.nums dd{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1;font-weight:650;font-variant-numeric:tabular-nums}
 .nums small{display:block;font-size:14px;line-height:1.4;font-weight:400;color:var(--dim);margin-top:4px}
@@ -47,13 +48,14 @@ footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--dim)
 <div class="time"><button id="play" disabled>Play</button><div class="strip"><canvas id="bars"></canvas>
 <input id="hour" type="range" min="0" max="708" value="0" aria-label="Hour of the month"><div class="ring"></div></div></div>
 <p class="key">Sunlight at your panels, hour by hour. Tall bars mean the whole Sun is showing. Drag to move through the month.</p>
+<div class="tall" role="group" aria-label="Panel height"><span>Panel height</span><button id="h2m" aria-pressed="true" disabled>2 m</button><button id="h10m" aria-pressed="false" disabled>10 m mast</button><span id="hsay" role="status"></span></div>
 <dl class="nums" aria-live="polite">
 <div><dt>Month in sunlight</dt><dd id="nSun">–</dd></div>
 <div><dt>Longest dark stretch</dt><dd id="nDark">–</dd></div>
 <div><dt>Slope of the ground</dt><dd id="nSlope">–</dd></div>
 <div><dt>Ground really measured</dt><dd id="nHits">–</dd></div></dl>
 <div class="two"><section><h2>Your sites</h2>
-<p id="hint">Click the ridge to place the panels. Drag to look around, scroll or pinch to zoom. Arrow keys move the panels 20 meters at a time.</p>
+<p id="hint">Click the ridge to place the panels. Drag to look around, scroll or pinch to zoom. Arrow keys move the panels 20 meters at a time. Change the panel height to see how much a mast helps.</p>
 <div id="tries"></div><button id="reveal" disabled>Show the computer’s pick</button><p id="answer" style="margin-top:14px" role="status"></p></section>
 <section><h2>What this assumes</h2><ul>
 <li>Panels stand <span id="aH">2</span> m above the ground and always turn to face the Sun.</li>

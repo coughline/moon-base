@@ -6,22 +6,27 @@ Claude picked these starting values so there was something to look at. Each one 
 |---|---|---|---|
 | Ridge | Connecting Ridge, NASA Site01 (open) | Runs between Shackleton and de Gerlache, and has a published study to check against | Shackleton rim (Site04), or Malapert or Nobile, which are on NASA's current list |
 | Month | April 3 to May 2, 2028 (open) | The Sun rides lowest, so it is the hardest test of a site | An average month, or a full year |
-| Panel height | 2 m (open) | Matches one of the heights in the published study | 10 m mast: far less shadow, harder to build |
-| Site spacing | 20 m | Keeps the page near 2 MB | 5 m, about 16 times the data |
+| Panel height | 2 m at first, with a switch to a 10 m mast | Both heights are in the published study, and the visitor sees what a mast buys | One fixed height |
+| Loading | 10 m data (2 MB) loads only when someone presses the switch | Eric left load times to Claude. The page opens as fast as it did with one height | Load both at the start, about twice the wait |
+| Site spacing | 20 m | Keeps each panel height near 2 MB | 5 m, about 16 times the data |
 | Dark hour | Under half the Sun's disc showing (open) | Simple to explain | See the test below |
 | Steepest ground | 10 degrees over 20 m (open) | A placeholder, not from a source | 5 or 15 gave the same winners |
 | Best site | Shortest dark stretch, then most sun (**Eric chose this, December 28, 2026**) | The longest night sets how much battery a base needs | Most sun overall, or a blend |
 
 ## What makes a site best
 
-Eric chose the shortest night on Claude's recommendation. It gives up about 3 points of sunlight over the month. The two obvious meanings of "best" pick different places, about 1 km apart:
+Eric chose the shortest night on Claude's recommendation. With panels at 2 m, it gives up about 3 points of sunlight over the month. The two obvious meanings of "best" pick different places:
 
-| | Sun over the month | Longest dark stretch |
-|---|---|---|
-| Shortest dark stretch | 53.2% | 126 hours |
-| Most sun | 56.6% | 130 hours |
+| Panels | Rule | Sun over the month | Longest dark stretch |
+|---|---|---|---|
+| 2 m | Shortest dark stretch | 53.2% | 126 hours |
+| 2 m | Most sun | 56.6% | 130 hours |
+| 10 m | Shortest dark stretch | 60.4% | 82 hours |
+| 10 m | Most sun | 71.4% | 97 hours |
 
-Changing the dark-hour rule matters too. At 25% of the disc the same two sites win. At 90%, the sunniest site's longest dark stretch grows to 173 hours, and the shortest-dark winner moves to a spot 60 m from it, with 134 hours.
+The shortest-dark site is the same place at both heights. On a 10 m mast the choice costs more: 11 points of sunlight for 15 fewer dark hours.
+
+With panels at 2 m, changing the dark-hour rule matters too. At 25% of the disc the same two sites win. At 90%, the sunniest site's longest dark stretch grows to 173 hours, and the shortest-dark winner moves to a spot 60 m from it, with 134 hours.
 
 ## Checks
 

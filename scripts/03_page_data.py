@@ -26,13 +26,17 @@ flat = sun - (sun @ up)[:, None]*up
 az = np.degrees(np.arctan2(flat[:, 1], flat[:, 0])) % 360     # clockwise from grid +y
 
 gx, gy = (g.ravel().astype(float) for g in np.meshgrid(xs, ys))
-hz = np.load(WORK / "horizons.npy", mmap_mode="r")[:, PAGE_HEIGHT].astype(np.float32) / 100
-vis = series(gx, gy, hz, sun[sl], rad[sl])
-np.save(WORK / "month.npy", vis)
-dark = longest_dark(vis, 0.5)
-share = vis.mean(1)
-for name, p in (("sunniest", share.argmax()), ("shortest dark", np.lexsort((-share, dark))[0])):
-    print(f"{name}: {share[p]:.1%} sun, {dark[p]} h dark, x {gx[p]:.0f} y {gy[p]:.0f}")
+hz = np.load(WORK / "horizons.npy", mmap_mode="r")
+
+
+def month_at(k):
+    """Hourly share of the Sun showing at every site, for panels at HEIGHTS[k]."""
+    vis = series(gx, gy, hz[:, k].astype(np.float32) / 100, sun[sl], rad[sl])
+    dark, share = longest_dark(vis, 0.5), vis.mean(1)
+    for name, p in (("sunniest", share.argmax()), ("shortest dark", np.lexsort((-share, dark))[0])):
+        print(f"{HEIGHTS[k]:.0f} m, {name}: {share[p]:.1%} sun, {dark[p]} h dark, x {gx[p]:.0f} y {gy[p]:.0f}, "
+              f"slope {slope.ravel()[p]:.0f}")
+    return vis
 
 
 def block(name, how):
@@ -50,7 +54,7 @@ print(f"sites with no laser reading at all: {(hits == 0).mean():.0%}")
 
 def pack(name, a):
     (OUT / f"{name}.js").write_text(
-        f'(window.MOON??={{}})["{name}"]="{base64.b64encode(gzip.compress(a.tobytes(), 9)).decode()}";\n')
+        f'(window.MOON??={{}})["{name}"]="{base64.b64encode(gzip.compress(a.tobytes(), 9, mtime=0)).decode()}";\n')
     print(name, f"{(OUT / f'{name}.js').stat().st_size/1e6:.2f} MB")
 
 
@@ -59,13 +63,14 @@ z0 = float(z.min())
 pack("height", np.round((z - z0) * 10).astype("<u2"))          # decimetres above the lowest site
 pack("slope", np.round(slope * 4).astype("u1"))                # quarter degrees
 pack("hits", hits.astype("u1"))
-v = np.round(vis * 15).astype("u1")                            # Sun showing, in fifteenths
-v = np.pad(v, ((0, 0), (0, MONTH % 2)))
-v = v[:, ::2] | (v[:, 1::2] << 4)
 rows = np.array_split(np.arange(NY), PARTS)
-for n, r in enumerate(rows):
-    pack(f"sun{n}", v[r[0]*NX:(r[-1] + 1)*NX])
+for name, k in PAGE_HEIGHTS.items():
+    v = np.round(month_at(k) * 15).astype("u1")                # Sun showing, in fifteenths
+    v = np.pad(v, ((0, 0), (0, MONTH % 2)))
+    v = v[:, ::2] | (v[:, 1::2] << 4)
+    for n, r in enumerate(rows):
+        pack(f"{name}{n}", v[r[0]*NX:(r[-1] + 1)*NX])
 meta = dict(nx=NX, ny=NY, cell=CELL, xmin=XMIN, ymax=YMAX, z0=round(z0, 1), hours=MONTH, start=utc[i] + "Z",
-            panel=HEIGHTS[PAGE_HEIGHT], parts=PARTS, az=[round(float(a), 1) for a in az[sl]],
+            panels={n: HEIGHTS[k] for n, k in PAGE_HEIGHTS.items()}, parts=PARTS, az=[round(float(a), 1) for a in az[sl]],
             el=[round(float(e), 2) for e in el[sl]])
 (OUT / "meta.js").write_text("(window.MOON??={}).meta=" + json.dumps(meta) + ";\n")
