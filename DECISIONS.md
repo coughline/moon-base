@@ -1,0 +1,37 @@
+# Decisions
+
+Claude picked these starting values so there was something to look at. Each stays **open** until Eric confirms or changes it.
+
+| Choice | Now | Why | What else it could be |
+|---|---|---|---|
+| Ridge | Connecting Ridge, NASA Site01 (open) | Runs between Shackleton and de Gerlache, and has a published study to check against | Shackleton rim (Site04), or Malapert or Nobile, which are on NASA's current list |
+| Month | April 3 to May 2, 2028 (open) | The Sun rides lowest, so it is the hardest test of a site | An average month, or a full year |
+| Panel height | 2 m (open) | Matches one of the heights in the published study | 10 m mast: far less shadow, harder to build |
+| Site spacing | 20 m | Keeps the page near 2 MB | 5 m, about 16 times the data |
+| Dark hour | Under half the Sun's disc showing (open) | Simple to explain | See the test below |
+| Steepest ground | 10 degrees over 20 m (open) | A placeholder, not from a source | 5 or 15 gave the same winners |
+| Best site | Shortest dark stretch, then most sun (open) | Batteries must last the longest night | Most sun overall, or a blend |
+
+## The choice that matters most
+
+The two obvious meanings of "best" pick different places, about 1 km apart:
+
+| | Sun over the month | Longest dark stretch |
+|---|---|---|
+| Shortest dark stretch | 53.2% | 126 hours |
+| Most sun | 56.6% | 130 hours |
+
+Changing the dark-hour rule matters too. At 25% of the disc the same two sites win. At 90%, the sunniest site's longest dark stretch grows to 173 hours, and the shortest-dark winner moves to a spot 60 m from it, with 134 hours.
+
+## Checks
+
+- **NASA's average sunlight map, 18.6 years, ground level.** With our terrain blurred to the map's 60 m detail, 700 random sites averaged 0.330 against NASA's 0.333 (typical difference 0.029). On the 300 sites NASA rates brightest we read lower, 0.540 against 0.596.
+- **Full 5 m terrain, same places.** Random sites drop to 0.299, and the brightest 300 to 0.406. At ground level, small bumps block a low Sun. NASA's 60 m map can't see them.
+- **Glaser et al. (2014), same ridge, 19 years.** Their best spots were lit 92.27% of the time at 2 m and 95.65% at 10 m. Our best among the 1,000 test sites were 86.1% and 92.4%. We sampled 1,000 places and they searched for the best, so ours should be lower, but this has not been matched exactly.
+- **Map orientation.** Shackleton's floor falls where its published position says it should.
+
+## Known limits
+
+- The answer key in the idea doc is NASA's nine Artemis III candidate regions. Connecting Ridge was on the earlier list of thirteen and is not on the list of nine.
+- About 90% of the 5 m grid is filled in between laser readings. 18% of our 20 m sites hold no reading at all.
+- Sunlight only: no batteries, dust, panel output or crew.
