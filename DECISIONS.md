@@ -1,6 +1,6 @@
 # Decisions
 
-Claude picked these starting values so there was something to look at. Each stays **open** until Eric confirms or changes it.
+Claude picked these starting values so there was something to look at. Each one marked **open** stays that way until Eric confirms or changes it.
 
 | Choice | Now | Why | What else it could be |
 |---|---|---|---|
@@ -10,11 +10,11 @@ Claude picked these starting values so there was something to look at. Each stay
 | Site spacing | 20 m | Keeps the page near 2 MB | 5 m, about 16 times the data |
 | Dark hour | Under half the Sun's disc showing (open) | Simple to explain | See the test below |
 | Steepest ground | 10 degrees over 20 m (open) | A placeholder, not from a source | 5 or 15 gave the same winners |
-| Best site | Shortest dark stretch, then most sun (open) | Batteries must last the longest night | Most sun overall, or a blend |
+| Best site | Shortest dark stretch, then most sun (**Eric chose this, December 28, 2026**) | The longest night sets how much battery a base needs | Most sun overall, or a blend |
 
-## The choice that matters most
+## What makes a site best
 
-The two obvious meanings of "best" pick different places, about 1 km apart:
+Eric chose the shortest night on Claude's recommendation. It gives up about 3 points of sunlight over the month. The two obvious meanings of "best" pick different places, about 1 km apart:
 
 | | Sun over the month | Longest dark stretch |
 |---|---|---|
