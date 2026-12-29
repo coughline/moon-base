@@ -2,7 +2,9 @@
 
 First version: one ridge near Shackleton crater, one month of sunlight, one decision. The visitor places solar panels on Connecting Ridge in 3D, plays the darkest lunar month of 2028 hour by hour, and compares their site with the computer's pick.
 
-Open `docs/index.html` in a browser. It needs the internet for the 3D library and font.
+**Play it: https://coughline.github.io/moon-base/**
+
+To run it locally, open `docs/index.html` in a browser. It needs the internet for the 3D library and font.
 
 ## Rebuild
 
