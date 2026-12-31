@@ -50,7 +50,7 @@ gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.outputColorSpace = THREE.Lin
 gl.domElement.tabIndex = 0; gl.domElement.setAttribute("aria-label", "3D view of the ridge. Arrow keys move the panels.");
 stage.prepend(gl.domElement);
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 50, 60000);
-scene.background = new THREE.Color(0x0c0b0b);
+scene.background = new THREE.Color(0x071f27);
 const geo = new THREE.PlaneGeometry(W - cell, D - cell, nx - 1, ny - 1); geo.rotateX(-Math.PI / 2);
 const pos = geo.attributes.position;
 for (let s = 0; s < N; s++) pos.setY(s, height[s] / 10);
@@ -111,8 +111,8 @@ function draw() {
 // ---- hour strip -----------------------------------------------------------------
 function strip() {
   const c = $("bars"), w = c.clientWidth, h = 56, r = devicePixelRatio; c.width = w * r; c.height = h * r;
-  const g = c.getContext("2d"); g.scale(r, r); g.fillStyle = "#262422"; g.fillRect(0, 0, w, h);
-  if (site >= 0) { g.fillStyle = "#f4f0e8"; for (let i = 0; i < H; i++) { const v = sunAt(site, i); if (v) g.fillRect(i / H * w, h - v * h, w / H + .4, v * h); } }
+  const g = c.getContext("2d"); g.scale(r, r); g.fillStyle = "#0a3642"; g.fillRect(0, 0, w, h);
+  if (site >= 0) { g.fillStyle = "#efd595"; for (let i = 0; i < H; i++) { const v = sunAt(site, i); if (v) g.fillRect(i / H * w, h - v * h, w / H + .4, v * h); } }
   g.fillStyle = "#7cc0ff"; g.fillRect(Math.min(w - 3, hour / (H - 1) * w - 1), 0, 3, h);
 }
 // ---- choosing a site --------------------------------------------------------------
