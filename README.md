@@ -4,7 +4,7 @@ First version: one ridge near Shackleton crater, one month of sunlight, one deci
 
 **Play it: https://coughline.github.io/moon-base/**
 
-To run it locally, open `docs/index.html` in a browser. It needs the internet for the 3D library and font.
+To run it locally, open `docs/index.html` in a browser. It needs the internet for the 3D library.
 
 ## Rebuild
 

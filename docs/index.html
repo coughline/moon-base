@@ -3,45 +3,51 @@
 <title>Pick our home on the Moon</title>
 <meta name="claude:search" content="An interactive 3D map of a mountain ridge near the Moon's south pole. A visitor picks a spot for solar panels, plays one lunar winter month hour by hour, and sees the sunlight, the longest dark stretch and the slope there. Dark grey lunar terrain with moving shadows. A site selection game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;650&display=swap">
+<meta name="description" content="Place solar panels on a ridge near the lunar south pole, then play its darkest month.">
 <style>
-:root{color-scheme:dark;--bg:#191817;--up:#262422;--line:#45413c;--ink:#f4f0e8;--dim:#bdb5a8;--panel:#7cc0ff}
+/* Colors and type follow the Terrain style guide in the portfolio-site repo. Blue always means your panels. */
+@font-face{font-family:"Familjen Grotesk";font-weight:400;font-display:swap;src:url(fonts/familjen-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Familjen Grotesk";font-weight:500;font-display:swap;src:url(fonts/familjen-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Familjen Grotesk";font-weight:700;font-display:swap;src:url(fonts/familjen-grotesk-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#0e4a5a;--up:#0a3642;--night:#071f27;--line:#4b7c88;--ink:#fff;--dim:#c9dcdd;--sand:#efd595;--ochre:#e2ab62;--dark:#12333c;--panel:#7cc0ff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
 header{padding-block:22px 14px}
-h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 8px;font-weight:650;text-wrap:balance}
-h2{font-size:24px;line-height:1.2;margin:0 0 10px;font-weight:650}
-p{margin:0 0 10px;max-width:68ch}a{color:var(--panel)}
-#stage{position:relative;overflow:hidden;height:min(60vh,620px);min-height:340px;background:#0c0b0b}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:700;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 10px;font-weight:700}
+p{margin:0 0 10px;max-width:68ch}a{color:inherit;text-underline-offset:4px}
+.site{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;margin-bottom:10px}.site a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;text-decoration:none}.site a:first-child{font-size:22px;font-weight:700}.site a:hover{text-decoration:underline}
+#stage{position:relative;overflow:hidden;height:min(60vh,620px);min-height:340px;background:var(--night)}
 #stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:crosshair;outline-offset:-3px}
 #say,#clock,#views{position:absolute;margin:0}
-#say{inset:0;display:grid;place-content:center;text-align:center;padding:20px;background:#0c0b0b}
+#say{inset:0;display:grid;place-content:center;text-align:center;padding:20px;background:var(--night)}
 #clock{left:max(16px,3vw);top:14px;font-weight:500;text-shadow:0 0 6px #000,0 0 2px #000;pointer-events:none}
 #views{right:max(16px,3vw);bottom:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:end}
 .lab{position:absolute;left:0;top:0;font-size:14px;color:var(--ink);text-shadow:0 0 5px #000,0 0 2px #000;pointer-events:none;white-space:nowrap}
-button{font:inherit;font-weight:500;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--up);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--dim)}button:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid var(--panel)}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:disabled{opacity:.45;cursor:default}
-#play{background:var(--panel);border-color:var(--panel);color:#08131d;min-width:92px}
+button{font:inherit;font-weight:500;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--line);background:var(--up);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--dim)}button:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid var(--ochre)}
+button[aria-pressed=true]{background:var(--sand);border-color:var(--sand);color:var(--dark)}button:disabled{opacity:.45;cursor:default}
+#play{background:var(--ochre);border-color:var(--ochre);color:var(--dark);min-width:92px}
 .time{display:flex;gap:14px;align-items:center;padding-block:14px 6px}
 .strip{flex:1;position:relative}#bars{display:block;width:100%;height:56px}
 #hour{position:absolute;inset:0;width:100%;height:56px;margin:0;opacity:0;cursor:ew-resize}
-#hour:focus-visible+.ring{outline:3px solid var(--panel)}.ring{position:absolute;inset:0;pointer-events:none}
+#hour:focus-visible+.ring{outline:3px solid var(--ochre)}.ring{position:absolute;inset:0;pointer-events:none}
 .key{color:var(--dim);font-size:14px;margin:0 0 18px}
 .tall{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:18px}.tall #hsay{color:var(--dim)}
 .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-block:18px;margin:0}
-.nums dt{color:var(--dim);font-size:15px}.nums dd{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1;font-weight:650;font-variant-numeric:tabular-nums}
+.nums dt{color:var(--dim);font-size:15px}.nums dd{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
 .nums small{display:block;font-size:14px;line-height:1.4;font-weight:400;color:var(--dim);margin-top:4px}
 .two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:36px;padding-block:22px 40px;border-top:1px solid var(--line)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:12px 0}
 th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:500;font-size:14px}
-th:first-child,td:first-child{text-align:left;padding-left:0}td button{min-height:44px;padding:0 10px;margin-left:-10px;background:none;border-color:transparent;color:var(--panel);text-align:left}
+th:first-child,td:first-child{text-align:left;padding-left:0}td button{min-height:44px;padding:0 10px;margin-left:-10px;background:none;border-color:transparent;color:var(--sand);text-align:left}
 ul{margin:0;padding-left:20px}li{margin-bottom:8px}
 footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--dim);font-size:14px}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}#stage{height:52vh}}
 </style></head><body>
-<header class="wrap"><h1>Pick our home on the Moon</h1>
+<header class="wrap"><nav class="site" aria-label="Main"><a href="https://portfolio-site.coughline.workers.dev/">Eric Coughlin</a><a href="https://portfolio-site.coughline.workers.dev/projects/pick-our-home-on-the-moon/">About this project</a></nav>
+<h1>Pick our home on the Moon</h1>
 <p>Near the lunar south pole the Sun never climbs. It circles the horizon, and every hill throws a shadow for kilometers. Choose where the solar panels go on this ridge, then play the darkest month of <span id="yr">2028</span>.</p></header>
 <div id="stage"><p id="say" role="status">Loading the ridge</p></div>
 <main class="wrap">
